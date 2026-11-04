@@ -69,14 +69,21 @@ source("Calibration/2_Workflow/util_intervention.R")
 source("Calibration/4_Visualization/plots.R")
 
 ################ CHANGE THIS AS NEEDED ###############
-Jurisdictions <- c("SHE")
+Jurisdictions <- all.cities
 # c("MAR","SFA","SAC","MIN","WAY","CLA","MEC","SHE","DFW","HAR","TRV","KIN")
 # all.cities
+# c("MAR", "SFA", "LOR", "SAC", "SDI", "DUV", "TAM", "BMP")
+# c("ORF", "ATL", "COO", "MIN", "EBR", "ORL", "BAL", "SUF")
+# c("WAY", "CLA", "NYC", "NJE", "MEC", "CUY", "FRA", "HAM")
+# c("PHI", "SHE", "BEX", "DFW", "HAR", "TRV", "KIN", "DCM")
+
 # c("MAR", "SFA", "LOR", "SAC", "SDI", "DUV", "TAM", "BMP", "ORF", "ATL", "COO", "MIN", "EBR", "ORL", "BAL", "SUF", "WAY", "CLA", "NYC", "NJE", "MEC", "CUY", "FRA", "HAM", "PHI", "SHE", "BEX", "DFW", "HAR", "TRV", "KIN", "DCM")
 # Seed 5:   c("MAR", "SFA", "LOR", "SDI", "DUV", "TAM", "BMP", "ORF", "ATL", "COO", "MIN", "EBR", "ORL", "BAL", "SUF", "WAY", "CLA", "NYC", "NJE", "MEC", "CUY", "FRA", "HAM", "PHI", "SHE", "BEX", "DFW", "HAR", "TRV", "KIN", "DCM")
 # combined: c("MAR", "SFA", "DUV", "TAM", "ATL", "COO", "MIN", "EBR", "ORL", "BAL", "SUF", "WAY", "NJE", "FRA", "HAM", "PHI", "SHE", "DCM")
 Jurisdiction_names <- Jurisdiction_labels[Jurisdictions]
-dir <- "prop.adj_FALSE1_1234_1775acb_100-100"
+dir <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
+#fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000 #Final
+
 #fix_scen2_reduced-nsg_job4518543_combined_156a386_2000-2000
 #fix_scen2_reduced-h-nsg_job4283360_combined_156a386_2000-2000
 
@@ -97,14 +104,14 @@ dir <- "prop.adj_FALSE1_1234_1775acb_100-100"
 #"Seed_combined_156a386_2000-2000"
 #"All_10000-5000-jun23"
 dev_obs_vs_target_run <- TRUE
-target_run <- TRUE
-ndiag_r_run <- FALSE
-ndiagr_incr_run <- FALSE
+target_run <- TRUE # Run 8 cities at a time
+ndiag_r_run <- TRUE
+ndiagr_incr_run <- TRUE
 inc_r_run <- TRUE
-IRR_run <- FALSE
-demographic_run <- TRUE
-combine_pop_run <- FALSE
-combine_inc_ndiag_run <- FALSE
+IRR_run <- TRUE
+demographic_run <- TRUE # Run 8 cities at a time
+combine_pop_run <- TRUE
+combine_inc_ndiag_run <- TRUE
 mcmc_run <- FALSE
 prior_vs_post_run <- FALSE
 pop_strata_proj_run <- FALSE
@@ -943,13 +950,13 @@ combined_plot <-
 	plot_layout(guides = "collect") &
 	theme(legend.position = "bottom")
 
-## Save
+# Save
 # ggsave(
 # 	filename = "Calibration/5_Plots/CalibTargets_all_Jurisdictions.jpg",
 # 	plot     = combined_plot,
 # 	width    = 2.5 * length(target_name),
 # 	height   = 2.5 * length(Jurisdictions),
-# 	dpi      = 150
+# 	dpi      = 300
 # )
 }
 
@@ -1484,7 +1491,7 @@ for (j in seq_along(Jurisdictions)) {
 
 	IR_array <- abind::abind(IR_sum_black,IR_sum_hisp,IR_sum_white, along = 3)
 
-	g_ir <- plot_median_quantile(IR_array,skip_time = 0,y_limit = 100 ,dashed_year = 2025 ,strata_labels = c("Black","Hispanic","White/Other"), y_label = "Rate of new HIV incidence per 100,000", legend_title = "Race/Ethnicity",
+	g_ir <- plot_median_quantile(IR_array,skip_time = 0,y_limit = 150 ,dashed_year = 2025 ,strata_labels = c("Black","Hispanic","White/Other"), y_label = "Rate of new HIV incidence per 100,000", legend_title = "Race/Ethnicity",
 															 color_values = c("White/Other" = "#F8766D",	"Black" = "#619CFF","Hispanic" = "#00BA38"	)) + ggtitle(Jurisdiction_names[j])
 	
 	plots_ir[[j]] <- g_ir
@@ -1501,19 +1508,35 @@ file_name <- "Calibration/3_Results/Table_inc_race.rds"
 saveRDS(table, file_name)
 table <- readRDS(file_name)
 table <- as.data.frame(table)
-## Change in rate
+## Figure 4. Change in rate
 table$change_r <- table$Median_2045_r - table$Median_2025_r
 table[order(table$change_r, decreasing = TRUE),]
 table$pct_change_r <- table$Median_2045_r/table$Median_2025_r
 table[order(table$pct_change_r, decreasing = TRUE),]
 mean(table[order(table$pct_change_r, decreasing = TRUE),][,"pct_change_r"])
-## Increasing HIV incidence among Hispanic populations in 8   cities was observed prior to 2025, even as incidence among Black and White populations declined
+# Figure 5. For each races
+table[table$Median_2045_r_W > table$Median_2025_r_W,  c("Median_2025_r_W", "Median_2045_r_W")]
+table[table$Median_2045_r_B > table$Median_2025_r_B,  c("Median_2025_r_B", "Median_2045_r_B")]
+table[table$Median_2045_r_H > table$Median_2025_r_H,  c("Median_2025_r_H", "Median_2045_r_H")]
+## Average increase per races:
+mean(table$Median_2045_r_W - table$Median_2025_r_H, na.rm = TRUE)
+mean(table$Median_2045_r_B - table$Median_2025_r_H, na.rm = TRUE)
+mean(table$Median_2045_r_H - table$Median_2025_r_H, na.rm = TRUE)
+
+idx <- table$Median_2025_r_W < table$Median_2045_r_W
+mean( table$Median_2045_r_W[idx] - table$Median_2025_r_W[idx],  na.rm = TRUE)
+idx <- table$Median_2025_r_B < table$Median_2045_r_B
+mean( table$Median_2045_r_B[idx] - table$Median_2025_r_B[idx],  na.rm = TRUE)
+idx <- table$Median_2025_r_H < table$Median_2045_r_H
+mean( table$Median_2045_r_H[idx] - table$Median_2025_r_H[idx],  na.rm = TRUE)
+
+## Increasing HIV incidence among Hispanic populations in 7 cities was observed prior to 2025, even as incidence among Black and White populations declined
 table[
      table$Median_2025_r_H > table$Median_2017_r_H &
      table$Median_2025_r_B < table$Median_2017_r_B &
     table$Median_2025_r_W < table$Median_2017_r_W ,
 ]
-# HIV incidence among Hispanic populations increased from 2017 to 2045,
+# HIV incidence among Hispanic populations increased from 2017 to 2045 in 6 cities,
 # the model projected that incidence among other racial groups would decline from 2017 to 2025 but then increase from 2025 to 2045
 table[
 	table$Median_2045_r_H > table$Median_2017_r_H &
@@ -1557,7 +1580,7 @@ legend <- g$grobs[[guide_positions[1]]]
 
 plots_ir <- lapply(plots_ir, function(p) p + labs(y = NULL))
 plots_ir <- lapply(plots_ir, function(p) p + theme(legend.position = "none"))
-combined_plot_ir_clean <- wrap_plots(plots_ir, ncol = 4)#8
+combined_plot_ir_clean <- wrap_plots(plots_ir, ncol = 8)#8
 
 #4 - Combine into 4 × 8 grid with ONE shared legend
 combined_plot_inc <- wrap_plots(plots_inc, ncol = 4) +
@@ -1610,14 +1633,14 @@ for (j in seq_along(Jurisdictions)) {
   
   message("Processing IRR ", Jurisdictions[j])
   
-  ## ---- Load Jurisdiction-specific results ----
+  ## Load Jurisdiction-specific results 
   calibration_results_multiple <- readRDS(
     paste0(
       "Calibration/3_Results/calib_",
       dir, "_", Jurisdictions[j], ".rds"
     )
   )
-  ## ---- Incidence differences (RECOMPUTED EACH LOOP) ----
+  ## Incidence differences (RECOMPUTED EACH LOOP) 
   x_diff <- apply(
     calibration_results_multiple$outa[, end_yr_ind, 17:19, ],
     c(1, 3, 4),
@@ -1633,12 +1656,12 @@ for (j in seq_along(Jurisdictions)) {
   
   x_full <- abind(x0, x_diff, along = 2)
   
-  ## ---- Incidence sums ----
+  ## Incidence sums 
   inc_sum_w <- apply(x_full[,,, gp.gn$white], c(1, 2), sum)
   inc_sum_b <- apply(x_full[,,, gp.gn$black], c(1, 2), sum)
   inc_sum_h <- apply(x_full[,,, gp.gn$hisp ], c(1, 2), sum)
   
-  ## ---- Population sums ----
+  ## Population sums 
   pop_sum_w <- apply(
     calibration_results_multiple$outa[, end_yr_ind, 1:16, gp.gn$white], 
     c(1, 2), sum
@@ -1652,7 +1675,7 @@ for (j in seq_along(Jurisdictions)) {
     c(1, 2), sum
   )
   
-  ## ---- IRs and IRRs ----
+  ##  IRs and IRRs 
   IR_w <- inc_sum_w / pop_sum_w * 100000
   IR_b <- inc_sum_b / pop_sum_b * 100000
   IR_h <- inc_sum_h / pop_sum_h * 100000
@@ -1660,7 +1683,7 @@ for (j in seq_along(Jurisdictions)) {
   IRR_bw <- IR_b / IR_w
   IRR_hw <- IR_h / IR_w
   # browser()	
-  ## ---- Extract summary stats ONLY ----
+  ## Extract summary stats ONLY 
   #	for (yr in c(4, 14, 29)) {
   for (yr in c(9,     29)) {		
     #		scenario <- c("2020 Estimates","2030 Estimates","2045 Estimates")[match(yr, c(4,14,29))]
@@ -1946,7 +1969,7 @@ wide <- reshape(
   timevar = "scenario",
   direction = "wide"
 )
-## How many is increased from 2020-> 2045
+## How many is increased from 2025-> 2045
 wide$Increased <-	wide$`irr.2045 Estimates` > wide$`irr.2025 Estimates`
 tapply(
   wide$Increased,
@@ -2693,7 +2716,7 @@ for (j in seq_along(Jurisdictions)) {
   
   IR_array <- abind::abind(IR_sum_black,IR_sum_hisp,IR_sum_white, along = 3)
   
-  g_ir <- plot_median_quantile(IR_array,skip_time = 0,y_limit = 100 ,dashed_year = 2025 ,strata_labels = c("Black","Hispanic","White/Other"), y_label = "Rate of new HIV incidence per 100,000", legend_title = "Race/Ethnicity",
+  g_ir <- plot_median_quantile(IR_array,skip_time = 0,y_limit = 150 ,dashed_year = 2025 ,strata_labels = c("Black","Hispanic","White/Other"), y_label = "Rate of new HIV incidence per 100,000", legend_title = "Race/Ethnicity",
                                color_values = c("White/Other" = "#F8766D",	"Black" = "#619CFF","Hispanic" = "#00BA38"	)) + ggtitle("")# + ggtitle(Jurisdiction_names[j])
   
   plots_ir[[j]] <- g_ir
@@ -2937,7 +2960,7 @@ if(prior_vs_post_run){
     )
     
     #Load Jurisdiction-specific results 2 (optional):
-    dir2 <- "fix_scen2_top50_ALL_job2134755_combined_156a386_5000-5000"
+    dir2 <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
     calibration_results_multiple2 <- readRDS(
       paste0(
         "Calibration/3_Results/calib_",
@@ -2953,12 +2976,12 @@ if(prior_vs_post_run){
     param_info <- add_param(names = calib_param, par_info = par_info, WB = WB, CITY = Jurisdictions[j]) # Where Prior is relevant
     calpar <- param_info$calpar
     calpar.info <- param_info$calpar.info
-    
 
-    posterior_samples_1 <- calibration_results_multiple1$posterior_samples_combined
+    #posterior_samples_1 <- calibration_results_multiple1$posterior_samples_combined
+    posterior_samples_1 <- calibration_results_multiple1$posterior_samples 
     posterior_samples_2 <- calibration_results_multiple2$posterior_samples_combined
-    prior_samples <- sample_dist_wrapper(5000, calpar)
-
+    prior_samples <- sample_dist_wrapper(2000, calpar)
+#browser()
     
     # Generate plot
     g_prior_vs_post <- plot_prior_posterior_comparison_2(

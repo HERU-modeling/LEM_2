@@ -9,7 +9,7 @@ source("Calibration/6_Others/Utility_functions.R")
 #source("Model_development/7.Red_strata/7.Red_strata-LoadBaselineWorkspace-Stra.R")
 source("ModelCoreModules/Parameter_input/LoadBaselineWorkspace.R")
 
-CITY <- "MAR" # MIA1, NYC1 for original, KIN, PHI, BAL
+CITY <- "EBR" # MIA1, NYC1 for original, KIN, PHI, BAL
 
 # source("Model_development/7.Red_strata/Calibration/7.load_targets.R")
 # source("ModelCoreModules/Parameter_input/_targets.R") #Update Target as needed - Part of par_pop.R 

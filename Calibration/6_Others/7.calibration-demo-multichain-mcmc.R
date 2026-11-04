@@ -8,7 +8,7 @@ library(posterior)
 
 ######### 1. Set up ############
 #Step 2: Choosing city
-CITY <- "SHE" # MIA1, NYC1 for original, KIN, BAL, PHI
+CITY <- "MEC" # MIA1, NYC1 for original, KIN, BAL, PHI
 
 
 #Step 3: Importing LEM related packages
@@ -49,9 +49,9 @@ num_resamples = 5
 git_commit <- system("git rev-parse --short HEAD", intern = TRUE)
 
 #########Read-in save results####
-calibration_results_multiple1 <- readRDS(paste0("Calibration/3_Results/calib_fix_scen2_five-seed_job3917938_combined_156a386_2000-2000_SHE.rds"))
-calibration_results_multiple2 <- readRDS(paste0("Calibration/3_Results/calib_fix_scen2_reduced-h-nsg_job4283360_combined_156a386_2000-2000_SHE.rds"))
-get_calpar_info <- readRDS(paste0("Calibration/3_Results/calib_All_10000-5000-jun23_SHE.rds"))
+calibration_results_multiple1 <- readRDS(paste0("Calibration/3_Results/calib_All_10000-5000-jun23_MEC.rds"))
+calibration_results_multiple2 <- readRDS(paste0("Calibration/3_Results/calib_fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000_MEC.rds"))
+get_calpar_info <- readRDS(paste0("Calibration/3_Results/calib_All_10000-5000-jun23_MEC.rds"))
 calib_param <- get_calpar_info$calib_param
 #Re-Run toget meta data
 param_info <- add_param(names = calib_param, par_info = par_info, WB = WB, CITY = CITY) 
@@ -62,7 +62,9 @@ calpar.info <- param_info$calpar.info
 # posterior_samples <- resample_using_importance_weights(calibration_results_multiple$burned_samples,
 # 																											 calibration_results_multiple$burned_lls,
 # 																											 ndraws = 1000)
-posterior_samples_1 <- calibration_results_multiple1$posterior_samples_combined
+
+#posterior_samples_1 <- calibration_results_multiple1$posterior_samples_combined
+posterior_samples_1 <- calibration_results_multiple1$posterior_samples
 posterior_samples_2 <- calibration_results_multiple2$posterior_samples_combined
 prior_samples <- sample_dist_wrapper(2000, calpar)
 
@@ -408,7 +410,7 @@ print(high_corr)
   ###############1. Figure - 1 strata Panel #########
   
   # Extract Seed
-calibration_results <- readRDS(paste0("Calibration/3_Results/calib_prop.adj_TRUE_1234_714fdc9_100-100_SHE.rds"))
+calibration_results <- readRDS(paste0("Calibration/3_Results/calib_fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000_BAL.rds"))
   # str(calibration_results$pop.change.30): 1000 samples * 348 times * 30 strata
   pop.change.30 <-  aperm(calibration_results$pop.change.30, c(1,3,2))
 
@@ -449,8 +451,8 @@ plot_strata_ci(
 ## posterior median + 95% interval, one figure per city, 30 panels (3 columns x 10 rows).
 ## Run from the project root.
 
-dir <- "prop.adj_FALSE1_1234_1775acb_100-100"
-Jurisdictions  <- c("SHE")
+dir <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
+Jurisdictions  <- all.cities
 
 for (j in seq_along(Jurisdictions)) {
   calibration_results <- readRDS(
@@ -495,7 +497,7 @@ for (j in seq_along(Jurisdictions)) {
           plot.title       = element_text(colour = "#0b0b0b", face = "bold"),
           plot.subtitle    = element_text(colour = "#52514e"))
   
-  out <- paste0("Calibration/5_Plots/pop_change_entrants_", Jurisdictions[j], ".png")
+  out <- paste0("Calibration/5_Plots/Individual/pop_change_entrants_", Jurisdictions[j], ".png")
   ggsave(out, g, width = 9, height = 16, dpi = 200)
   cat("Saved", out, "\n")
   rm(pc); gc()
@@ -547,7 +549,7 @@ df <- data.frame(
   ),
   median = c(med)
 )
-browser()
+
 ggplot(df,
        aes(x = month,
            y = median,
