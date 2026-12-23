@@ -6,3 +6,5 @@
 # Ignore everything in Results
 Calibration/3_Results/**
 Calibration/5_Plots/**
+Capstone/Results/**
+Capstone/Plots/Individual/**

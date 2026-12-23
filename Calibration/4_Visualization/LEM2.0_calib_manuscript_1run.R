@@ -1,10 +1,11 @@
-rm(list = ls())
+#rm(list = ls())
 library(openxlsx)
 library(mc2d)
 library(posterior)
 library(ggplot2)
 library(patchwork)
 library(cowplot)
+library(ggpubr)
 # set.seed(1111)
 
 # Add labels to 3 city code
@@ -103,15 +104,15 @@ dir <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
   
 #"Seed_combined_156a386_2000-2000"
 #"All_10000-5000-jun23"
-dev_obs_vs_target_run <- TRUE
-target_run <- TRUE # Run 8 cities at a time
+dev_obs_vs_target_run <- FALSE
+target_run <- FALSE # Run 8 cities at a time
 ndiag_r_run <- TRUE
-ndiagr_incr_run <- TRUE
-inc_r_run <- TRUE
-IRR_run <- TRUE
-demographic_run <- TRUE # Run 8 cities at a time
-combine_pop_run <- TRUE
-combine_inc_ndiag_run <- TRUE
+ndiagr_incr_run <- FALSE
+inc_r_run <- FALSE
+IRR_run <- FALSE
+demographic_run <- FALSE # Run 8 cities at a time
+combine_pop_run <- FALSE
+combine_inc_ndiag_run <- FALSE
 mcmc_run <- FALSE
 prior_vs_post_run <- FALSE
 pop_strata_proj_run <- FALSE
@@ -199,8 +200,8 @@ plot_median_quantile <- function(input_array_model,
 	n_strata <- dim(input_array_model)[3]
 	
 	# QUANTILES — MODEL
-	# median_vals_model <- apply(input_array_model, c(2,3), quantile, probs = 0.50)
-	median_vals_model <- apply(input_array_model, c(2,3), mean)
+	median_vals_model <- apply(input_array_model, c(2,3), quantile, probs = 0.50)
+	#median_vals_model <- apply(input_array_model, c(2,3), mean)
 	lower_vals_model  <- apply(input_array_model, c(2,3), quantile, probs = 0.025) #95% credible lower: 0.025
 	upper_vals_model  <- apply(input_array_model, c(2,3), quantile, probs = 0.975) #95% credible lower: 0.975
 	
@@ -1053,7 +1054,7 @@ for (j in seq_along(Jurisdictions)) {
                                   color_values = c("White/Other" = "#F8766D",	"Black" = "#619CFF","Hispanic" = "#00BA38"	)) + ggtitle(Jurisdiction_names[j])
   
   plots_ndiag[[j]] <- g_ndiag
-  
+browser()  
   #Population sums 
   pop_sum_white   <- apply(	calibration_results_multiple$outa[ , end_yr_ind, 1:16, gp.gn$white],	c(1,2),	sum) # Per Xiao, denominator for ndiag is also All pop
   pop_sum_black   <- apply(	calibration_results_multiple$outa[ , end_yr_ind, 1:16, gp.gn$black],	c(1,2),	sum)
@@ -1299,7 +1300,7 @@ for (j in seq_along(Jurisdictions)) {
   ) + ggtitle(Jurisdiction_names[j])
   
   plots_rate[[j]] <- g_rate
-  
+ 
   ## Diagnostic Table
   table[j,c(1:2)]  <- apply(rate_array_target[,c(1,6)   ,],2, median)
   table[j,c(3:5)]  <- apply( rate_array_model[,c(1,6,16),],2, median)
@@ -1311,15 +1312,16 @@ table <- as.data.frame(table)
 ## Diagnostic
 increase_both        <- table[	table$Target_2016_rate < table$Target_2022_rate &		table$Median_2022_rate < table$Median_2032_rate,]
 target_down_model_up <- table[	table$Target_2016_rate > table$Target_2022_rate &		table$Median_2022_rate < table$Median_2032_rate,]
-
+ 
 for (j in seq_along(plots_number)) {
   ggsave(
     filename = paste0(
       "Calibration/5_Plots/Individual/ndiag-inc_all_",
       Jurisdictions[j],
-      ".jpg"
+      ".pdf"
     ),
     plot = plots_number[[j]]+ ggtitle(""),
+    device = cairo_pdf,
     width = 5,
     height = 4,
     dpi = 300
@@ -1330,14 +1332,16 @@ for (j in seq_along(plots_rate)) {
     filename = paste0(
       "Calibration/5_Plots/Individual/ndiagR-incR_all_",
       Jurisdictions[j],
-      ".jpg"
+      ".pdf"
     ),
     plot = plots_rate[[j]]+ ggtitle(""),
+    device = cairo_pdf,
     width = 5,
     height = 4,
     dpi = 300
   )
 }
+
 # Now Remove y-axis from individual plots again to apply a common plots later
 g <- ggplotGrob(plots_rate[[1]] +
                   theme(legend.text = element_text(size = 16),
@@ -1364,15 +1368,17 @@ combined_plot_rate <- ggdraw() +
 
 #5 - Save combined plot
 ggsave(
-  filename = "Calibration/5_Plots/ndiag-inc_all_Jurisdictions.jpg",
-  plot = combined_plot_number ,
+  filename = "Calibration/5_Plots/ndiag-inc_all_Jurisdictions.pdf",
+  plot = combined_plot_number,
+  device = cairo_pdf,
   width = 24,
   height = 12,
   dpi = 300
 )
 ggsave(
-  filename = "Calibration/5_Plots/ndiagR-incR_all_Jurisdictions.jpg",
+  filename = "Calibration/5_Plots/ndiagR-incR_all_Jurisdictions.pdf",
   plot = combined_plot_rate,
+  device = cairo_pdf,
   width = 24,
   height = 12,
   dpi = 300
@@ -1518,6 +1524,7 @@ mean(table[order(table$pct_change_r, decreasing = TRUE),][,"pct_change_r"])
 table[table$Median_2045_r_W > table$Median_2025_r_W,  c("Median_2025_r_W", "Median_2045_r_W")]
 table[table$Median_2045_r_B > table$Median_2025_r_B,  c("Median_2025_r_B", "Median_2045_r_B")]
 table[table$Median_2045_r_H > table$Median_2025_r_H,  c("Median_2025_r_H", "Median_2045_r_H")]
+
 ## Average increase per races:
 mean(table$Median_2045_r_W - table$Median_2025_r_H, na.rm = TRUE)
 mean(table$Median_2045_r_B - table$Median_2025_r_H, na.rm = TRUE)
@@ -1529,6 +1536,17 @@ idx <- table$Median_2025_r_B < table$Median_2045_r_B
 mean( table$Median_2045_r_B[idx] - table$Median_2025_r_B[idx],  na.rm = TRUE)
 idx <- table$Median_2025_r_H < table$Median_2045_r_H
 mean( table$Median_2045_r_H[idx] - table$Median_2025_r_H[idx],  na.rm = TRUE)
+
+## Average per races:
+mean(table$Median_2025_r_W, na.rm = TRUE)
+mean(table$Median_2025_r_B, na.rm = TRUE)
+mean(table$Median_2025_r_H, na.rm = TRUE)
+mean(table$Median_2045_r_W, na.rm = TRUE)
+mean(table$Median_2045_r_B, na.rm = TRUE)
+mean(table$Median_2045_r_H, na.rm = TRUE)
+
+table[  table$Median_2025_r_H > table$Median_2025_r_B &  table$Median_2045_r_H < table$Median_2045_r_B ,c("Median_2025_r_B","Median_2025_r_H","Median_2045_r_B","Median_2045_r_H")]
+table[  table$Median_2025_r_B > table$Median_2025_r_H &  table$Median_2045_r_B < table$Median_2045_r_H ,c("Median_2025_r_B","Median_2025_r_H","Median_2045_r_B","Median_2045_r_H")]
 
 ## Increasing HIV incidence among Hispanic populations in 7 cities was observed prior to 2025, even as incidence among Black and White populations declined
 table[
@@ -1544,6 +1562,24 @@ table[
 		table$Median_2045_r_B > table$Median_2025_r_B &
 		table$Median_2025_r_W < table$Median_2017_r_W &
 		table$Median_2045_r_W > table$Median_2025_r_W,
+]
+
+#Xiao: with how many cities see a growing incidence rates among Hispanic population. In these cities, how many see an increasing incidence rate overall, and then the pattern you have already that Black and White incidence rates resonate.
+table[
+  table$Median_2045_r_H > table$Median_2025_r_H,
+]
+table[
+  table$Median_2045_r_H > table$Median_2025_r_H &
+    table$Median_2045_r > table$Median_2025_r,
+]
+table[
+  table$Median_2045_r_H > table$Median_2025_r_H &
+    table$Median_2045_r > table$Median_2025_r &
+    table$Median_2045_r_W > table$Median_2025_r_W &
+    table$Median_2045_r_B > table$Median_2025_r_B ,
+]
+table[
+  table$Median_2045_r_H > table$Median_2045_r_B,
 ]
 for (j in seq_along(plots_inc)) {
 	ggsave(
@@ -1597,15 +1633,17 @@ combined_plot_ir <- ggdraw() +
 
 #5 - Save combined plot
 ggsave(
-	filename = "Calibration/5_Plots/nInc_total_separate_race_Jurisdictions.jpg",
+	filename = "Calibration/5_Plots/nInc_total_separate_race_Jurisdictions.pdf",
 	plot = combined_plot_inc,
+	device = cairo_pdf,
 	width = 24,
 	height = 12,
 	dpi = 300
 )
 ggsave(
-	filename = "Calibration/5_Plots/IR_total_separate_race_Jurisdictions.jpg",
+	filename = "Calibration/5_Plots/IR_total_separate_race_Jurisdictions.pdf",
 	plot = combined_plot_ir,
+	device = cairo_pdf,
 	width = 24,
 	height = 12,
 	dpi = 300
@@ -1733,7 +1771,7 @@ df_plot <- bind_rows(df_spacer, df) %>%
       scenario,
       levels = c("CITY_HEADER",
                  "2025 Estimates",
-                 #								 "2030 Estimates",
+#								 "2030 Estimates",
                  "2045 Estimates")
     )
   ) %>%
@@ -1783,7 +1821,7 @@ forest_panel <- function(data, title) {
     ) +
     geom_vline(xintercept = 1, linetype = "dashed", color = "grey50") +
     scale_color_manual(values = c("#F8766D","#619CFF","#2E7D32")) +
-    coord_cartesian(xlim = c(0, 15)) +
+    coord_cartesian(xlim = c(0, 20)) +
     # scale_y_discrete(drop = FALSE) +
     scale_y_discrete(
       drop = FALSE,
@@ -1951,11 +1989,11 @@ final_plot
 
 #### Step 8: Save
 ggsave(
-  filename = "Calibration/5_Plots/Figure_3_IRR.jpg",
+  filename = "Calibration/5_Plots/Figure_3_IRR.pdf",
   plot = final_plot,
+  device = cairo_pdf,
   width = 14,
   height = 14,
-  units = "in",
   dpi = 600
 )
 #### Step 9: Diagnostic code

@@ -8,7 +8,7 @@ library(tictoc)
 # set.seed(1111)
 
 
-Jurisdictions <- c("SHE") #"MAR","SFA", "LOR", "SAC", "SDI", "DUV","TAM","BMP", "ORF", "ATL", "COO","MIN", "EBR", "ORL", "BAL", "SUF","WAY", "CLA",  "NYC", "NJE", "MEC","CUY", "FRA", "HAM","PHI","SHE", "BEX","DFW","HAR", "TRV", "KIN", "DCM"
+Jurisdictions <- c("MAR","SFA") #"MAR","SFA", "LOR", "SAC", "SDI", "DUV","TAM","BMP", "ORF", "ATL", "COO","MIN", "EBR", "ORL", "BAL", "SUF","WAY", "CLA",  "NYC", "NJE", "MEC","CUY", "FRA", "HAM","PHI","SHE", "BEX","DFW","HAR", "TRV", "KIN", "DCM"
 
 
 for (CITY in Jurisdictions) {
@@ -51,8 +51,8 @@ for (CITY in Jurisdictions) {
 	#Step 5:
 	num_targets = sum(sapply(calib.target, length)) #Reduce hard-code, original 72
 	calib_name = "Final_test"
-	num_mh_iter = 10
-	num_resamples = 10
+	num_mh_iter = 100
+	num_resamples = 100
 	git_commit <- system("git rev-parse --short HEAD", intern = TRUE)
 	# git_commit <- "156a386"
 	

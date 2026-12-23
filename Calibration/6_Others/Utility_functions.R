@@ -21,7 +21,7 @@
 plot_pct_diff_heatmap <- function(target_obs_table,
 																	target_model_table,
 																	output_dir = getwd(),
-																	filename = "heatmap_model_vs_obs_pctdiff.png",
+																	filename = "heatmap_model_vs_obs_pctdiff.pdf",
 																	cap_value = 100,   jurisdiction_labels = NULL) {
 	library(tidyverse)
 	
@@ -48,7 +48,7 @@ plot_pct_diff_heatmap <- function(target_obs_table,
 	# ---- 4. Create heatmap ----
 	p <- ggplot(df_long, aes(x = target, y = parameter, fill = pct_diff_capped)) +
 		geom_tile(color = "lightgray", size = 0.2) +
-		geom_text(aes(label = sprintf("%.1f%%", pct_diff)), size = 1.5) +
+		geom_text(aes(label = sprintf("%.1f%%", pct_diff)), size = 2) +
 		scale_fill_gradient2(
 			low = "#d7191c",
 			mid = "white",
@@ -58,6 +58,13 @@ plot_pct_diff_heatmap <- function(target_obs_table,
 			# name = sprintf("%% diff (Model - Obs)\nCapped at ±%d%%", cap_value) 
 			name = "% Difference:\nModel estimate – observation" 
 		) +
+	  guides(
+	    fill = guide_colorbar(
+	      direction = "horizontal",
+	      title.position = "top",
+	      title.hjust = 0.5
+	    )
+	  ) +
 		labs(x = NULL, y = NULL) +
 		theme_bw(base_size = 8) +
 		theme(
@@ -67,7 +74,7 @@ plot_pct_diff_heatmap <- function(target_obs_table,
 			panel.background = element_rect(fill = "white", color = NA),
 			axis.text.y      = element_text(size = 6),
 			axis.text.x      = element_text(size = 6, angle = 45, hjust = 1),
-			legend.position  = "right"
+			legend.position  = "bottom"
 		)
 	if (!is.null(jurisdiction_labels)) {
 		p <- p + scale_y_discrete(labels = jurisdiction_labels)
@@ -78,11 +85,11 @@ plot_pct_diff_heatmap <- function(target_obs_table,
 	ggsave(
 		filename = file.path(output_dir, filename),
 		plot     = p,
-		width    = 6,
+		width    = 8,
 		height   = 6, #nrow(df) * 0.15
 		dpi      = 300
 	)
- #browser()	
+	
 	# ---- 4b. Summary diagnostics ----
 	
 	# By parameter
