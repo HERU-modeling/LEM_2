@@ -17,7 +17,7 @@ load_calib_result <- function(calib.par) {
   
   names(par2) <- names
   
-#browser()
+# browser()
   
   # update parameter list with new free parameter values and save in par3
   for (l in seq_along(names)) {
@@ -96,22 +96,16 @@ load_calib_result <- function(calib.par) {
       }
     }
   }
-  
+# browser() #  vlist[c("prop.HIV.aware", "noG", "nsG","s","ass.eO","ass.eS", "psi","phi1_","alpha1_","mix.prob.YO","mu_adj","d","uio","uis","v2","v3","T1_O","O_T")]
   
   # Replace model parameters
   source("ModelCoreModules/Parameter_input/Update_vlist_to_vparameters.R")
-#browser()  
   vparameters <- par_fix(vparameters, vlist)
-  
   result <- par_pop(vparameters, vlist)
   vparameters <- result$vparameters
   x <- result$x
-  
-  vparameters <- add_intervention_to_param(
-    vparameters, "No interventions"
-  )
-  
+  vparameters <- add_intervention_to_param(vparameters, "No interventions")
   par3 <- vparameters
-  
-  return(par3)
+# browser()   #par3[c("prop.HIV.aware", "noG", "nsG","s","ass.eO","ass.eS", "psi","phi1_","alpha1_","mix.prob.YO","mu_adj","d","uio","uis","v2","v3","T1_O","O_T")]
+return(list(x = x, par3 = par3))
 }

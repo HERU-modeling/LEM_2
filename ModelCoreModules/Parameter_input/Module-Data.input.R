@@ -8,6 +8,9 @@
 ## Read in data from excel file ##
 myFile.name <- c("Data_files/DM/Evidence-Inputs-Master")
 
+if (exists("myFile.name.replace", envir = .GlobalEnv)) {
+  myFile.name <- get("myFile.name.replace", envir = .GlobalEnv)
+}
 
 WB <- openxlsx::loadWorkbook(paste0(myFile.name, ".xlsx"))
 

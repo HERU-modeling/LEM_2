@@ -1,8 +1,19 @@
 rm(list = ls())
+library(openxlsx)
+library(mc2d)
+library(posterior)
+library(ggplot2)
+library(patchwork)
+library(cowplot)
+library(ggpubr)
 source("Capstone/Function-Plots.R")
-Jurisdictions <- c("MAR","LOR")
+Jurisdictions <- c("MAR","SFA", "LOR", "SAC")
+#c("MAR","SFA", "LOR", "SAC", "SDI", "DUV","TAM","BMP", "ORF", "ATL", "COO","MIN", "EBR", "ORL", "BAL", "SUF","WAY", "CLA", "NYC", "NJE", "MEC","CUY", "FRA", "HAM","PHI","SHE", "BEX","DFW","HAR", "TRV", "KIN", "DCM")
 CITY <- "MAR"
 # all.cities
+myFile.name.replace <- c("Data_files/DM/Evidence-Inputs-Master_Service_Reduction")
+capstone_scenario <- c("SQ")
+
 source("ModelCoreModules/Parameter_input/LoadBaselineWorkspace.R")
 # #  Load vparameters
 source("ModelCoreModules/Parameter_input/Par_targets.R") #Update Target as needed - Part of par_pop.R
@@ -34,8 +45,8 @@ for (b in seq_along(Jurisdictions)) {
 #   library(abind)
 # outa   = outa_list <- abind(x1, x2, x3, along = 1)  
   
-# outa <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_", CITY, ".rds"))
-outa <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_", CITY, "_SQ.rds"))
+outa <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_",capstone_scenario,"_",Jurisdictions[b],".rds"))
+# outa <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_SQ_", CITY, ".rds"))
   
 # Incidence index mapping
 inc_inds <- c(
@@ -97,7 +108,7 @@ for (b in seq_along(plots_inc)) {
   ggsave(
     filename = paste0(
       "Capstone/Plots/Individual/nInc_separate_race_",
-      Jurisdictions[b],
+      capstone_scenario,"_",Jurisdictions[b],
       ".jpg"
     ),
     plot = plots_inc[[b]],
@@ -110,7 +121,7 @@ for (b in seq_along(plots_ir)) {
   ggsave(
     filename = paste0(
       "Capstone/Plots/Individual/IR_separate_race_",
-      Jurisdictions[b],
+      capstone_scenario,"_",Jurisdictions[b],
       ".jpg"
     ),
     plot = plots_ir[[b]],
@@ -119,3 +130,58 @@ for (b in seq_along(plots_ir)) {
     dpi = 300
   )
 }
+# Now Remove y-axis from individual plots again to apply a common plots later
+g <- ggplotGrob(plots_ir[[1]] +
+                  theme(legend.text = element_text(size = 16),
+                        legend.title = element_text(size = 18))) # Option to change legend size
+guide_positions <- which(sapply(g$grobs, function(x) x$name == "guide-box"))
+legend <- g$grobs[[guide_positions[1]]]
+
+plots_ir <- lapply(plots_ir, function(p) p + labs(y = NULL))
+plots_ir <- lapply(plots_ir, function(p) p + theme(legend.position = "none"))
+combined_plot_ir_clean <- wrap_plots(plots_ir, ncol = 8)#8
+
+#4 - Combine into 4 × 8 grid with ONE shared legend
+combined_plot_inc <- wrap_plots(plots_inc, ncol = 4) +
+  plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
+# combined_plot_ir  <- wrap_plots(plots_ir, ncol = 4) +
+# 	plot_layout(guides = "collect") &
+# 	theme(legend.position = "bottom")
+combined_plot_ir <- ggdraw() +
+  draw_plot(combined_plot_ir_clean , x = 0.01, y = 0.02, width = 0.98, height = 0.98) +
+  draw_label("Rate of new HIV incidence per 100,000",
+             x = 0.005  , y = 0.5, angle = 90  , vjust = 0.5) +
+  draw_plot(legend,   x = 0.5, y = 0.01, width = 0.10, height = 0.005)
+
+#5 - Save combined plot
+ggsave(
+  filename = paste0(
+    "Capstone/Plots/nInc_total_separate_race_",
+    capstone_scenario,"_Jurisdictions.pdf"
+  ),
+  plot = combined_plot_inc,
+  device = cairo_pdf,
+  width = 24,
+  height = 12,
+  dpi = 300
+)
+ggsave(
+  filename = paste0(
+    "Capstone/Plots/IR_total_separate_race_",
+    capstone_scenario,"_Jurisdictions.pdf"
+  ),
+  plot = combined_plot_ir,
+  device = cairo_pdf,
+  width = 24,
+  height = 12,
+  dpi = 300
+)
+
+table <- as.data.frame(table)
+## Figure 4. Change in rate
+table$change_r <- table$Median_2045_r - table$Median_2025_r
+table[order(table$change_r, decreasing = TRUE),]
+table$pct_change_r <- table$Median_2045_r/table$Median_2025_r
+table[order(table$pct_change_r, decreasing = TRUE),]
+mean(table[order(table$pct_change_r, decreasing = TRUE),][,"pct_change_r"])

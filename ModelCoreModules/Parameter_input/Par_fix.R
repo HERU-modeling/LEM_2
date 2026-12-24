@@ -892,3 +892,62 @@ vparameters$psi.m <- rbind(psi.initial,psi.covid.m)
 rownames(vparameters$psi.m ) <- c("before covid", "Mar-20", "Apr-20", "May-20", "Jun-20", "Jul-20", "Aug-20","after covid")
 
 rm(p1,alpha1_,alpha2_,alpha3_,phi1_,phi2_,phi3_)
+
+#### Capstone: Service reduction ####:
+# Possible capstone_scenario: grant_disrupt, medic_restr, pred_budget, house_2027
+
+# Prop SSP, OAT, PrEP reduction
+vparameters$prop.ssp_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$prop.ssp_reduce[] <- 0
+} else {
+  vparameters$prop.ssp_reduce[gp.gn$white] <- with(vlist$prop.ssp_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$prop.ssp_reduce[gp.gn$black] <- with(vlist$prop.ssp_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$prop.ssp_reduce[gp.gn$hisp ] <- with(vlist$prop.ssp_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}
+
+vparameters$prop.oat_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$prop.oat_reduce[] <- 0
+} else {
+  vparameters$prop.oat_reduce[gp.gn$white] <- with(vlist$prop.oat_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$prop.oat_reduce[gp.gn$black] <- with(vlist$prop.oat_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$prop.oat_reduce[gp.gn$hisp ] <- with(vlist$prop.oat_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}
+
+vparameters$prop.prep_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$prop.prep_reduce[] <- 0
+} else {
+  vparameters$prop.prep_reduce[gp.gn$white] <- with(vlist$prop.prep_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$prop.prep_reduce[gp.gn$black] <- with(vlist$prop.prep_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$prop.prep_reduce[gp.gn$hisp ] <- with(vlist$prop.prep_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}
+
+# psi, alpha1_, ART initation/re-initation, ART drop-out
+vparameters$psi_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$psi_reduce[] <- 0
+} else {
+  vparameters$psi_reduce[gp.gn$white] <- with(vlist$psi_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$psi_reduce[gp.gn$black] <- with(vlist$psi_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$psi_reduce[gp.gn$hisp ] <- with(vlist$psi_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}
+## ART initation (alpha)/re-initation (O_T) - Use the same value for both 
+vparameters$alpha_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$alpha_reduce[] <- 0
+} else {
+  vparameters$alpha_reduce[gp.gn$white] <- with(vlist$alpha_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$alpha_reduce[gp.gn$black] <- with(vlist$alpha_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$alpha_reduce[gp.gn$hisp ] <- with(vlist$alpha_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}
+
+vparameters$T_O_reduce <- numeric(length(vparameters$names.gp))
+if (!exists("capstone_scenario") || capstone_scenario == "SQ") {
+  vparameters$T_O_reduce[] <- 0
+} else {
+  vparameters$T_O_reduce[gp.gn$white] <- with(vlist$T_O_reduce, pe[ethnicity == "w" & scenario == capstone_scenario])
+  vparameters$T_O_reduce[gp.gn$black] <- with(vlist$T_O_reduce, pe[ethnicity == "b" & scenario == capstone_scenario])
+  vparameters$T_O_reduce[gp.gn$hisp ] <- with(vlist$T_O_reduce, pe[ethnicity == "h" & scenario == capstone_scenario])
+}

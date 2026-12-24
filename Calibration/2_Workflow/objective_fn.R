@@ -32,7 +32,7 @@ obj <- function(calib.par, calpar.info, fixed, fixed.list, calib.target, valid.t
 	}
 	
 	names(par2)   = names
-	
+# browser()	
 	# update parameter list with new free parameter values and save in par3
 	for (l in seq_along(names)) {
 		if (par_info[par_info$parameter == names[l], ]$stratification == 0) {
@@ -110,7 +110,7 @@ obj <- function(calib.par, calpar.info, fixed, fixed.list, calib.target, valid.t
 			}
 		}
 	}
-
+# browser() #vlist[c("prop.HIV.aware", "noG", "nsG","s","ass.eO","ass.eS", "psi","phi1_","alpha1_","mix.prob.YO","mu_adj","d","uio","uis","v2","v3","T1_O","O_T")]
 	# Replace Model Parameters with new values that was sampled
 	source("ModelCoreModules/Parameter_input/Update_vlist_to_vparameters.R")
 	vparameters <- par_fix(vparameters, vlist)
@@ -119,10 +119,11 @@ obj <- function(calib.par, calpar.info, fixed, fixed.list, calib.target, valid.t
 	x           <- result$x
 	vparameters <- add_intervention_to_param(vparameters, "No interventions")
 	par3 = vparameters
-	
+# browser()	#par3[c("prop.HIV.aware", "noG", "nsG","s","ass.eO","ass.eS", "psi","phi1_","alpha1_","mix.prob.YO","mu_adj","d","uio","uis","v2","v3","T1_O","O_T")]
   # Run the model with new sampled values
 	out_euler <- euler(x, vt, ode_model, par3)[ ,-1]
 	outa = array(out_euler[-1, ], dim = c(n, length(state.name), n.gp)) 
+# browser()	
 	dimnames(outa)[[2]] = state.name
 	dimnames(outa)[[3]] = names.gp
 	outn = outa[ ,1:19, ] 

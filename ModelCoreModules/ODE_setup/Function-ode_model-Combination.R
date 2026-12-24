@@ -176,9 +176,19 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
       old.e.sus[ind] <- vparameters$old.e.sus[i]
       old.e.hiv[ind] <- vparameters$old.e.hiv[i]      
       prop_vs_T[ind] <- vparameters$prop_vs_T[i]
+      prop.ssp_reduce[ind]  <- vparameters$prop.ssp_reduce[i]
+      prop.oat_reduce[ind]  <- vparameters$prop.oat_reduce[i]
+      prop.prep_reduce[ind] <- vparameters$prop.prep_reduce[i]
+      psi_reduce[ind]       <- vparameters$psi_reduce[i]
+      alpha_reduce[ind]     <- vparameters$alpha_reduce[i]
+      T_O_reduce[ind]       <- vparameters$T_O_reduce[i]
+      
     }
-# browser(expr = {t >= 60})
-
+#browser(expr = {t >= 60})
+   ### Capstone - Service reduction: alpha ART-Initiation, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+   if (t > 121 & t <= 241) {
+   alpha <- alpha*(1-alpha_reduce)
+   }
     ### Time-varying number of OAT initiators ###
    if (t <= 12)          prop.oat.t <- prop.oat.m[1,] # 2017 Dec and before
    if (t > 12 & t <= 24) prop.oat.t <- prop.oat.m[2,] # 2018 Jan - Dec
@@ -195,7 +205,11 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
 	     prop.oat.t  <- prop.oat.hold
   	 }
     }
-
+    ### Capstone - Service reduction: OAT, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+    if (t > 121 & t <= 241) {
+      prop.oat.t <- prop.oat.t *(1-prop.oat_reduce)
+    }
+    
     ### Time-varying number of SSP ###
 		if (t <= 12)          prop.ssp.t <- prop.ssp.m[1,] # 2017 Dec and before
 		if (t > 12 & t <= 24) prop.ssp.t <- prop.ssp.m[2,] # 2018 Jan - Dec
@@ -213,6 +227,11 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
     		prop.ssp.t <- prop.ssp.hold
     	}
     }
+    ### Capstone - Service reduction: ssp, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+    if (t > 121 & t <= 241) {
+      prop.ssp.t <- prop.ssp.t *(1-prop.ssp_reduce)
+    }
+    
     ############################
     # assign shared infjections for all n.gp groups
     s.all <- numeric(n.gp)
@@ -262,6 +281,10 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
     		prop.prep.t  <- prop.prep.hold
     	}
     }
+    ### Capstone - Service reduction: prep, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+    if (t > 121 & t <= 241) {
+      prop.prep.t <- prop.prep.t *(1-prop.prep_reduce)
+    }
     ############################
     # psi.t: time-varying screening rate
     if (t <= 38) psi.t <- psi.m[1, ]
@@ -289,6 +312,11 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
       }
     }  
  
+     ### Capstone - Service reduction: psi, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+     if (t > 121 & t <= 241) {
+       psi <- psi *(1-psi_reduce)
+     }
+     
     # Include psi.p into psi
 		psi[ , c("S1","S2")] <- psi[ , c("S1","S2")] * (1-prop.prep.t) + psi.p * prop.prep.t #correspond with Sp, no longer consider Iap, Ip per Xiao 10-21
 		# Include v2,v3 into psi
@@ -343,11 +371,17 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
         theta.t3O <- theta3.hold
       }
     }
-    
+
     # Weighted average impact of OAT: Reduce drop out
     theta.t1O <- theta.t1O * theta.o.oat * prop.oat.t + theta.t1O * (1 - prop.oat.t) 
     theta.t2O <- theta.t2O * theta.o.oat * prop.oat.t + theta.t2O * (1 - prop.oat.t) 
     theta.t3O <- theta.t3O * theta.o.oat * prop.oat.t + theta.t3O * (1 - prop.oat.t) 
+    ### Capstone - Service reduction: SPECIAL- Increase drop-out from Jan-2027 (t=121) to Jan-2037(t=241) ###
+    if (t > 121 & t <= 241) {
+      theta.t1O  <- theta.t1O *(1+T_O_reduce)
+      theta.t2O  <- theta.t2O *(1+T_O_reduce)
+      theta.t3O  <- theta.t3O *(1+T_O_reduce)
+    }
 
     ############################
     # phi (immediate ART initiation), intervention
@@ -360,7 +394,6 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
       }
     }
 
-
     ############################
     # alpha.re (ART re-initiation rate), intervention
     if (intervention.reinitiation.modif == TRUE & t > int.start) {
@@ -371,7 +404,13 @@ if (sum(y[, 10], na.rm = TRUE) / sum(y, na.rm = TRUE) > 0.9) {
         alpha.re <- alpha.re.hold
       }
     }
-   
+
+    ### Capstone - Service reduction: prep, from Jan-2027 (t=121) to Jan-2037(t=241) ###
+    if (t > 121 & t <= 241) {
+      alpha   <- alpha *(1-alpha_reduce)
+      phi     <- phi   *(1-alpha_reduce)
+      alpha.re<- alpha.re *(1-alpha_reduce)
+    }
     ############################
     #Goal: Adjust pop change so that 1) respect the input in regards to races , 2) but
     # maintain the proportion of each risk group as close as the initial population as possible

@@ -12,7 +12,9 @@ obs.inc.all = subset(data.frame(read.xlsx("Data_files/Target/calibration_targets
 obs.inc.msm = subset(data.frame(read.xlsx("Data_files/Target/calibration_targets.xlsx", sheet="obs.inc.msm", colNames =TRUE)), city == CITY)[ , c("value","low","high")]
 #####################################################
 myFile.name <- c("Data_files/DM/Evidence-Inputs-Master")
-
+if (exists("myFile.name.replace", envir = .GlobalEnv)) {
+  myFile.name <- get("myFile.name.replace", envir = .GlobalEnv)
+}
 
 WB <- openxlsx::loadWorkbook(paste0(myFile.name, ".xlsx"))
 #From par_fix

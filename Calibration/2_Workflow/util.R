@@ -304,11 +304,11 @@ run_model_with_sample <- function(randsp, calpar.info, vparameters, vlist, calib
   }
   for(i in 1:nrow(randsp)){
     if(verbal){pb$tick()}
-    #browser()		
+# browser()		
     obj_output <- obj(calib.par = randsp[i, ], calpar.info = calpar.info, 
                       fixed = vparameters, fixed.list =vlist, calib.target = calib.target, 
                       valid.target = valid.target)
-    #browser()	
+# browser()	
     output_ll[i] <- obj_output$loglik
     output_model[i,] <- obj_output$model
     output_obs[i,] <- obj_output$obs

@@ -1,6 +1,8 @@
-Jurisdictions<- c("MAR","SFA", "LOR", "SAC", "SDI", "DUV","TAM","BMP", "ORF", "ATL", "COO","MIN", "EBR", "ORL", "BAL", "SUF","WAY", "CLA", "NYC", "NJE", "MEC","CUY", "FRA", "HAM","PHI","SHE", "BEX","DFW","HAR", "TRV", "KIN", "DCM")
-dir <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
-# dir <- "Final_test_1234_3f741c6_100-100"
+
+Jurisdictions<- c("MAR")
+# Jurisdictions<- c("MAR","SFA", "LOR", "SAC", "SDI", "DUV","TAM","BMP", "ORF", "ATL", "COO","MIN", "EBR", "ORL", "BAL", "SUF","WAY", "CLA", "NYC", "NJE", "MEC","CUY", "FRA", "HAM","PHI","SHE", "BEX","DFW","HAR", "TRV", "KIN", "DCM")
+# dir <- "fix_scen2_reduced-nsg_job4949390_combined_156a386_2000-2000"
+dir <- "Final_test_1234_3f741c6_100-100"
 
 for (b in seq_along(Jurisdictions)) {
   
@@ -47,22 +49,17 @@ num_targets = sum(sapply(calib.target, length)) #Reduce hard-code, original 72
 
 
 
-#### Compare
+
 calibration_results_multiple <- readRDS(
   paste0(
     "Calibration/3_Results/calib_",
     dir, "_", Jurisdictions[b], ".rds"
   )
 )
-# outa1<-calibration_results_multiple$outa
-# outa2 <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_", Jurisdictions, ".rds"))
-#outa3 <- readRDS(paste0("Capstone/Results/outa_list_NEW_MAR.rds"))
-# Compare all elements (ignoring minor numerical precision differences)
-# isTRUE(all.equal(outa1, outa3))
-####
 
-#posterior_samples <- calibration_results_multiple$posterior_samples
-posterior_samples <- calibration_results_multiple$posterior_samples_combine
+
+posterior_samples <- calibration_results_multiple$posterior_samples
+# posterior_samples <- calibration_results_multiple$posterior_samples_combine
 target_result<- run_model_with_sample(posterior_samples, calpar.info, vparameters, 
                                       vlist, calib.target, valid.target, 
                                       mode = "target", num_targets = num_targets) # Default verbal = TRUE
@@ -70,4 +67,12 @@ target_result<- run_model_with_sample(posterior_samples, calpar.info, vparameter
 outa3 <-target_result$outa
 message("Complete  ", Jurisdictions[b])
 saveRDS(outa3, paste0("Capstone/Results/outa_list_NEW_",Jurisdictions[b],".rds"))
+
+#### Compare
+# outa1<-calibration_results_multiple$outa
+outa2 <- outa_list <- readRDS(paste0("Capstone/Results/outa_list_", Jurisdictions, ".rds"))
+outa3 <- readRDS(paste0("Capstone/Results/outa_list_NEW_MAR.rds"))
+# Compare all elements (ignoring minor numerical precision differences)
+isTRUE(all.equal(outa2, outa3))
+####
 }
